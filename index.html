@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CYBERTYPE · Typing Test</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --bg:       #050510;
+  --surface:  #0a0a1f;
+  --card:     #0d0d25;
+  --neon:     #00fff5;
+  --neon2:    #ff00ff;
+  --neon3:    #ffff00;
+  --red:      #ff003c;
+  --green:    #00ff88;
+  --border:   #1a1a3a;
+  --text:     #8888bb;
+  --white:    #e0e0ff;
+  --dim:      #333366;
+}
+
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'Share Tech Mono', monospace;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-x: hidden;
+}
+
+/* ── GRID BG ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,245,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,245,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── SCANLINE ── */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 3px,
+    rgba(0,0,0,0.08) 3px, rgba(0,0,0,0.08) 4px
+  );
+  pointer-events: none;
+  z-index: 999;
+}
+
+/* ── GLITCH PARTICLES ── */
+#particles { position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
+.particle {
+  position: absolute;
+  width: 2px;
+  background: var(--neon);
+  animation: particle-fall linear infinite;
+  opacity: 0;
+}
+@keyframes particle-fall {
+  0%   { opacity:0; transform: translateY(-10px); }
+  10%  { opacity:1; }
+  90%  { opacity:0.5; }
+  100% { opacity:0; transform: translateY(100vh); }
+}
+
+/* ── WRAPPER ── */
+.wrapper {
+  width: 100%;
+  max-width: 780px;
+  position: relative;
+  z-index: 10;
+}
+
+/* ── HEADER ── */
+.header {
+  text-align: center;
+  margin-bottom: 32px;
+  animation: fade-down 0.6s ease forwards;
+}
+
+@keyframes fade-down {
+  from { opacity:0; transform:translateY(-20px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+.logo {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(28px, 6vw, 48px);
+  font-weight: 900;
+  letter-spacing: 8px;
+  color: var(--neon);
+  text-shadow: 0 0 20px var(--neon), 0 0 50px rgba(0,255,245,0.3);
+  animation: logo-pulse 2s ease-in-out infinite;
+}
+@keyframes logo-pulse {
+  0%,100% { text-shadow: 0 0 20px var(--neon), 0 0 50px rgba(0,255,245,0.3); }
+  50%     { text-shadow: 0 0 40px var(--neon), 0 0 80px rgba(0,255,245,0.5), 0 0 120px rgba(0,255,245,0.2); }
+}
+
+.logo span { color: var(--neon2); text-shadow: 0 0 20px var(--neon2); }
+
+.subtitle {
+  font-size: 11px;
+  color: var(--dim);
+  letter-spacing: 6px;
+  margin-top: 6px;
+}
+
+/* ── STATS BAR ── */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+  animation: fade-up 0.6s 0.1s ease both;
+}
+
+@keyframes fade-up {
+  from { opacity:0; transform:translateY(16px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+.stat {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 12px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+.stat::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--neon), transparent);
+  opacity: 0.4;
+}
+.stat-label {
+  font-size: 9px;
+  color: var(--dim);
+  letter-spacing: 3px;
+  margin-bottom: 4px;
+}
+.stat-value {
+  font-family: 'Orbitron', monospace;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--neon);
+  text-shadow: 0 0 15px rgba(0,255,245,0.5);
+  transition: all 0.2s;
+}
+.stat-value.red   { color: var(--red);   text-shadow: 0 0 15px rgba(255,0,60,0.5); }
+.stat-value.green { color: var(--green); text-shadow: 0 0 15px rgba(0,255,136,0.5); }
+.stat-unit {
+  font-size: 9px;
+  color: var(--dim);
+  letter-spacing: 2px;
+}
+
+/* ── TIMER RING ── */
+.timer-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+.timer-ring {
+  position: relative;
+  width: 80px; height: 80px;
+}
+.timer-ring svg {
+  transform: rotate(-90deg);
+}
+.timer-ring circle.track {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 4;
+}
+.timer-ring circle.fill {
+  fill: none;
+  stroke: var(--neon);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 220;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1s linear, stroke 0.3s;
+  filter: drop-shadow(0 0 6px var(--neon));
+}
+.timer-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Orbitron', monospace;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--neon);
+  text-shadow: 0 0 10px var(--neon);
+}
+.timer-text span {
+  font-size: 8px;
+  color: var(--dim);
+  letter-spacing: 2px;
+  margin-top: 1px;
+}
+
+/* ── MODE SELECTOR ── */
+.mode-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  animation: fade-up 0.6s 0.15s ease both;
+}
+.mode-btn {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  padding: 7px 16px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--dim);
+  letter-spacing: 2px;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all 0.2s;
+}
+.mode-btn:hover, .mode-btn.active {
+  border-color: var(--neon);
+  color: var(--neon);
+  background: rgba(0,255,245,0.06);
+  box-shadow: 0 0 12px rgba(0,255,245,0.15);
+}
+
+/* ── TEXT DISPLAY ── */
+.text-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 16px;
+  position: relative;
+  min-height: 100px;
+  animation: fade-up 0.6s 0.2s ease both;
+  transition: border-color 0.3s;
+}
+.text-box::before {
+  content: '';
+  position: absolute;
+  top:0; left:0; right:0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--neon2), var(--neon), var(--neon2));
+  opacity: 0.5;
+  border-radius: 6px 6px 0 0;
+}
+
+#text-display {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 20px;
+  line-height: 1.8;
+  letter-spacing: 1px;
+  word-spacing: 6px;
+  user-select: none;
+}
+
+.char { transition: color 0.05s; }
+.char.correct { color: var(--green); text-shadow: 0 0 8px rgba(0,255,136,0.4); }
+.char.wrong   { color: var(--red);   text-shadow: 0 0 8px rgba(255,0,60,0.4); background: rgba(255,0,60,0.1); border-radius: 2px; }
+.char.current {
+  color: var(--neon);
+  border-bottom: 2px solid var(--neon);
+  text-shadow: 0 0 10px var(--neon);
+  animation: cursor-blink 0.7s step-end infinite;
+}
+@keyframes cursor-blink {
+  50% { border-color: transparent; }
+}
+.char.pending { color: var(--text); }
+
+/* ── INPUT ── */
+#type-input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px 20px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 16px;
+  color: var(--white);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  letter-spacing: 2px;
+  animation: fade-up 0.6s 0.25s ease both;
+  caret-color: var(--neon);
+}
+#type-input:focus {
+  border-color: var(--neon);
+  box-shadow: 0 0 20px rgba(0,255,245,0.1), inset 0 0 10px rgba(0,255,245,0.03);
+}
+#type-input::placeholder { color: var(--dim); letter-spacing: 3px; }
+#type-input:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── ACTIONS ── */
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  animation: fade-up 0.6s 0.3s ease both;
+}
+
+.btn {
+  flex: 1;
+  font-family: 'Orbitron', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  padding: 13px;
+  border: 1px solid;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: transparent;
+}
+.btn-primary {
+  border-color: var(--neon);
+  color: var(--neon);
+}
+.btn-primary:hover {
+  background: rgba(0,255,245,0.08);
+  box-shadow: 0 0 25px rgba(0,255,245,0.2);
+  transform: translateY(-1px);
+}
+.btn-secondary {
+  border-color: var(--border);
+  color: var(--dim);
+}
+.btn-secondary:hover {
+  border-color: var(--neon2);
+  color: var(--neon2);
+  box-shadow: 0 0 20px rgba(255,0,255,0.15);
+}
+
+/* ── RESULT SCREEN ── */
+.result-screen {
+  display: none;
+  background: var(--card);
+  border: 1px solid var(--neon);
+  border-radius: 8px;
+  padding: 36px;
+  text-align: center;
+  box-shadow: 0 0 60px rgba(0,255,245,0.1);
+  animation: result-pop 0.5s cubic-bezier(0.22,1,0.36,1) forwards;
+}
+.result-screen.show { display: block; }
+
+@keyframes result-pop {
+  from { opacity:0; transform: scale(0.9); }
+  to   { opacity:1; transform: scale(1); }
+}
+
+.result-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--neon);
+  letter-spacing: 6px;
+  text-shadow: 0 0 30px var(--neon);
+  margin-bottom: 8px;
+}
+.result-grade {
+  font-size: 12px;
+  color: var(--neon2);
+  letter-spacing: 4px;
+  margin-bottom: 30px;
+}
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.result-stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px 12px;
+}
+.result-stat-val {
+  font-family: 'Orbitron', monospace;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--neon);
+  text-shadow: 0 0 15px rgba(0,255,245,0.4);
+}
+.result-stat-lbl {
+  font-size: 9px;
+  color: var(--dim);
+  letter-spacing: 3px;
+  margin-top: 4px;
+}
+
+.wpm-bar-wrap {
+  margin-bottom: 28px;
+  text-align: left;
+}
+.wpm-bar-label {
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 3px;
+  margin-bottom: 8px;
+}
+.wpm-bar-track {
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.wpm-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--neon2), var(--neon));
+  box-shadow: 0 0 10px var(--neon);
+  width: 0;
+  transition: width 1.2s cubic-bezier(0.22,1,0.36,1);
+}
+
+/* footer credit */
+.credit {
+  text-align: center;
+  margin-top: 24px;
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 3px;
+  animation: fade-up 0.6s 0.4s ease both;
+}
+.credit span { color: var(--neon); }
+</style>
+</head>
+<body>
+
+<div id="particles"></div>
+
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo">CYBER<span>TYPE</span></div>
+    <div class="subtitle">NEURAL TYPING INTERFACE · v2.077</div>
+  </div>
+
+  <!-- GAME AREA -->
+  <div id="game-area">
+
+    <!-- STATS -->
+    <div class="stats-bar">
+      <div class="stat">
+        <div class="stat-label">WPM</div>
+        <div class="stat-value" id="wpm">0</div>
+        <div class="stat-unit">words/min</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">ACCURACY</div>
+        <div class="stat-value green" id="acc">100</div>
+        <div class="stat-unit">percent</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">ERRORS</div>
+        <div class="stat-value red" id="errs">0</div>
+        <div class="stat-unit">mistakes</div>
+      </div>
+      <div class="stat" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;">
+        <div class="timer-wrap" style="margin:0">
+          <div class="timer-ring">
+            <svg width="80" height="80" viewBox="0 0 80 80">
+              <circle class="track" cx="40" cy="40" r="35"/>
+              <circle class="fill" id="timer-ring-fill" cx="40" cy="40" r="35"/>
+            </svg>
+            <div class="timer-text">
+              <div id="timer-num">30</div>
+              <span>SEC</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODE -->
+    <div class="mode-row">
+      <button class="mode-btn active" onclick="setMode(15,this)">15s</button>
+      <button class="mode-btn" onclick="setMode(30,this)">30s</button>
+      <button class="mode-btn" onclick="setMode(60,this)">60s</button>
+      <button class="mode-btn" onclick="setMode(120,this)">120s</button>
+    </div>
+
+    <!-- TEXT -->
+    <div class="text-box">
+      <div id="text-display"></div>
+    </div>
+
+    <!-- INPUT -->
+    <input type="text" id="type-input" placeholder="▸  CLICK HERE AND START TYPING..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+
+    <!-- ACTIONS -->
+    <div class="actions">
+      <button class="btn btn-primary" onclick="resetGame()">⟳ &nbsp;RESTART</button>
+      <button class="btn btn-secondary" onclick="newWords()">⊞ &nbsp;NEW TEXT</button>
+    </div>
+
+  </div>
+
+  <!-- RESULT -->
+  <div class="result-screen" id="result-screen">
+    <div class="result-title">COMPLETE</div>
+    <div class="result-grade" id="result-grade">RANK · —</div>
+
+    <div class="result-grid">
+      <div class="result-stat">
+        <div class="result-stat-val" id="r-wpm">0</div>
+        <div class="result-stat-lbl">WPM</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-val" id="r-acc">0%</div>
+        <div class="result-stat-lbl">ACCURACY</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-val" id="r-err">0</div>
+        <div class="result-stat-lbl">ERRORS</div>
+      </div>
+    </div>
+
+    <div class="wpm-bar-wrap">
+      <div class="wpm-bar-label">SPEED RATING</div>
+      <div class="wpm-bar-track"><div class="wpm-bar-fill" id="wpm-bar"></div></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" onclick="resetGame()">⟳ &nbsp;PLAY AGAIN</button>
+      <button class="btn btn-secondary" onclick="newWords(); resetGame()">⊞ &nbsp;NEW TEXT</button>
+    </div>
+  </div>
+
+  <div class="credit">built by <span>kisu</span> · quantumsenpai</div>
+</div>
+
+<script>
+/* ── WORD BANK ── */
+const WORDS = [
+  "the quick brown fox jumps over the lazy dog",
+  "code is poetry written in logic and precision",
+  "every great developer was once a beginner",
+  "in the neon city data flows like electric rain",
+  "neural networks learn from patterns in the void",
+  "silicon dreams and digital streams of light",
+  "algorithms are the spells of the modern wizard",
+  "hack the planet one keystroke at a time",
+  "the matrix has you follow the white rabbit",
+  "compile run debug repeat until perfection",
+  "variables store the secrets of the universe",
+  "functions are the building blocks of eternity",
+  "recursion is the mirror facing another mirror",
+  "binary whispers travel at the speed of light",
+  "the terminal awaits your command input now",
+  "objects inherit the traits of their parent class",
+  "loops iterate through the fabric of existence",
+  "errors are just lessons written in red ink",
+  "version control saves you from your past self",
+  "open source is the gift that keeps on giving",
+];
+
+let words = [], charSpans = [], totalChars = 0;
+let currentIndex = 0, errors = 0, correct = 0;
+let started = false, finished = false;
+let timerDuration = 15, timeLeft = 15;
+let interval = null;
+const CIRCUMFERENCE = 2 * Math.PI * 35; // 220
+
+function setMode(secs, btn) {
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  timerDuration = secs;
+  resetGame();
+}
+
+function newWords() {
+  const pool = [...WORDS].sort(() => Math.random() - 0.5).slice(0, 4);
+  words = pool.join(' ').split('').slice(0, 280);
+}
+
+function buildDisplay() {
+  const el = document.getElementById('text-display');
+  el.innerHTML = '';
+  charSpans = [];
+  words.forEach((ch, i) => {
+    const span = document.createElement('span');
+    span.className = 'char' + (i === 0 ? ' current' : ' pending');
+    span.textContent = ch;
+    el.appendChild(span);
+    charSpans.push(span);
+  });
+  totalChars = charSpans.length;
+}
+
+function resetGame() {
+  clearInterval(interval);
+  started = false; finished = false;
+  currentIndex = 0; errors = 0; correct = 0;
+  timeLeft = timerDuration;
+
+  document.getElementById('wpm').textContent = '0';
+  document.getElementById('acc').textContent = '100';
+  document.getElementById('errs').textContent = '0';
+  document.getElementById('timer-num').textContent = timerDuration;
+
+  const ring = document.getElementById('timer-ring-fill');
+  ring.style.strokeDashoffset = 0;
+  ring.style.stroke = 'var(--neon)';
+
+  document.getElementById('result-screen').classList.remove('show');
+  document.getElementById('game-area').style.display = 'block';
+
+  buildDisplay();
+
+  const input = document.getElementById('type-input');
+  input.value = '';
+  input.disabled = false;
+  input.placeholder = '▸  CLICK HERE AND START TYPING...';
+  input.focus();
+}
+
+function startTimer() {
+  const ring = document.getElementById('timer-ring-fill');
+  ring.style.strokeDasharray = CIRCUMFERENCE;
+
+  interval = setInterval(() => {
+    timeLeft--;
+    document.getElementById('timer-num').textContent = timeLeft;
+
+    const pct = timeLeft / timerDuration;
+    ring.style.strokeDashoffset = CIRCUMFERENCE * (1 - pct);
+
+    if (pct < 0.3) ring.style.stroke = 'var(--red)';
+    else if (pct < 0.6) ring.style.stroke = 'var(--neon3)';
+
+    updateLiveStats();
+
+    if (timeLeft <= 0) endGame();
+  }, 1000);
+}
+
+function updateLiveStats() {
+  const elapsed = timerDuration - timeLeft || 1;
+  const wpm = Math.round((correct / 5) / (elapsed / 60));
+  const total = correct + errors;
+  const acc = total > 0 ? Math.round((correct / total) * 100) : 100;
+  document.getElementById('wpm').textContent = wpm;
+  document.getElementById('acc').textContent = acc;
+  document.getElementById('errs').textContent = errors;
+}
+
+function endGame() {
+  clearInterval(interval);
+  finished = true;
+  document.getElementById('type-input').disabled = true;
+
+  const elapsed = timerDuration;
+  const wpm = Math.round((correct / 5) / (elapsed / 60));
+  const total = correct + errors;
+  const acc = total > 0 ? Math.round((correct / total) * 100) : 100;
+
+  document.getElementById('r-wpm').textContent = wpm;
+  document.getElementById('r-acc').textContent = acc + '%';
+  document.getElementById('r-err').textContent = errors;
+
+  let grade = 'BEGINNER';
+  if (wpm >= 100) grade = 'CYBER GOD';
+  else if (wpm >= 80) grade = 'ELITE HACKER';
+  else if (wpm >= 60) grade = 'NETRUNNER';
+  else if (wpm >= 40) grade = 'OPERATOR';
+  else if (wpm >= 20) grade = 'RECRUIT';
+  document.getElementById('result-grade').textContent = 'RANK · ' + grade;
+
+  document.getElementById('game-area').style.display = 'none';
+  document.getElementById('result-screen').classList.add('show');
+
+  setTimeout(() => {
+    const bar = document.getElementById('wpm-bar');
+    bar.style.width = Math.min((wpm / 120) * 100, 100) + '%';
+  }, 200);
+}
+
+/* ── INPUT HANDLER ── */
+document.getElementById('type-input').addEventListener('input', e => {
+  if (finished) return;
+  const val = e.target.value;
+  const last = val[val.length - 1];
+  if (!last) return;
+
+  if (!started) { started = true; startTimer(); }
+
+  if (currentIndex >= totalChars) return;
+
+  const expected = charSpans[currentIndex].textContent;
+  charSpans[currentIndex].classList.remove('current');
+
+  if (last === expected) {
+    charSpans[currentIndex].classList.add('correct');
+    correct++;
+  } else {
+    charSpans[currentIndex].classList.add('wrong');
+    errors++;
+    // shake
+    document.getElementById('type-input').style.borderColor = 'var(--red)';
+    setTimeout(() => document.getElementById('type-input').style.borderColor = '', 200);
+  }
+
+  currentIndex++;
+  e.target.value = '';
+
+  if (currentIndex < totalChars) {
+    charSpans[currentIndex].classList.add('current');
+    // scroll into view
+    charSpans[currentIndex].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  } else {
+    endGame();
+  }
+
+  updateLiveStats();
+});
+
+/* ── PARTICLES ── */
+const pc = document.getElementById('particles');
+for (let i = 0; i < 30; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const h = Math.random() * 40 + 5;
+  p.style.cssText = `
+    left: ${Math.random()*100}%;
+    height: ${h}px;
+    animation-duration: ${Math.random()*4+3}s;
+    animation-delay: ${Math.random()*5}s;
+    opacity: 0;
+    background: ${Math.random()>0.7 ? 'var(--neon2)' : 'var(--neon)'};
+  `;
+  pc.appendChild(p);
+}
+
+/* ── INIT ── */
+newWords();
+buildDisplay();
+document.getElementById('timer-ring-fill').style.strokeDasharray = CIRCUMFERENCE;
+</script>
+</body>
+</html>
